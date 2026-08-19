@@ -12,6 +12,13 @@ Cluster ready
 
 This repo **owns** the `istio-system` Helm releases. Do **not** patch the `istio` ConfigMap from the contsec path — ALS providers live in `apps/istio/istiod/values.yaml` here.
 
+Replace placeholders before use:
+
+| Placeholder | Set to |
+|-------------|--------|
+| `<istio-chart-version>` in `apps/istio/base/helmrelease.yaml` and `apps/istio/istiod/helmrelease.yaml` | Same exact Istio chart semver in both files (e.g. `"1.30.0"`) |
+| Git URLs in `clusters/*` | Your fork if not using `github.com/colortokens/*` |
+
 ## Layout
 
 ```text
@@ -175,7 +182,7 @@ helm list -n istio-system
 
 ## Chart version
 
-Pinned in [`apps/istio/istiod/helmrelease.yaml`](apps/istio/istiod/helmrelease.yaml) / base (bump together). Sidecar injection via classic `istio-injection=enabled` (not ambient-only). After bumping the pin, bump `apps/istio-rollout/generation.yaml` so Flux rolls out `istio-system`.
+Set `<istio-chart-version>` in [`apps/istio/istiod/helmrelease.yaml`](apps/istio/istiod/helmrelease.yaml) and [`apps/istio/base/helmrelease.yaml`](apps/istio/base/helmrelease.yaml) (same value in both, e.g. `"1.30.0"`). Sidecar injection via classic `istio-injection=enabled` (not ambient-only). After bumping the pin, bump `apps/istio-rollout/generation.yaml` so Flux rolls out `istio-system`.
 
 ## ColorTokens ALS
 
@@ -198,7 +205,3 @@ After adopting this repo, keep the snippet in `xshield-flux-lab-contsec` in sync
 ## Security
 
 See [SECURITY.md](SECURITY.md).
-
-## License
-
-Apache License 2.0 — see [LICENSE](LICENSE).

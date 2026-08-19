@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: istiod
-      version: "1.30.0"
+      version: "<istio-chart-version>"  # e.g. "1.30.0" — must match istio-base
       # After bumping version, also bump apps/istio-rollout/generation.yaml
       # so Flux restarts istio-system Deployments.
       sourceRef:

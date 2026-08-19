@@ -9,7 +9,7 @@ This repository is a **reference lab** for Flux GitOps with upstream Istio Helm 
 If you discover a security issue in this repository:
 
 1. **Do not** open a public GitHub issue for credential leaks or exploitable flaws.
-2. Contact ColorTokens through your usual support or security channel, or email security@colortokens.com if you have no other contact.
+2. Contact ColorTokens through your usual support or security channel.
 
 We will acknowledge reports within a reasonable timeframe.
 

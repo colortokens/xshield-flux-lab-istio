@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: base
-      version: "1.30.0"
+      version: "<istio-chart-version>"  # e.g. "1.30.0" — must match istiod
       sourceRef:
         kind: HelmRepository
         name: istio
