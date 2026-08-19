@@ -1,0 +1,36 @@
+# Sidecar-mode istiod for ColorTokens (ct-contsec).
+# Keep chart version in sync with ../helmrelease.yaml and ../base/helmrelease.yaml.
+#
+# ALS providers must live here (istiod Helm values), not as patches to
+# ConfigMap istio-system/istio — those are overwritten on upgrade.
+#
+# After changing this file (or chart pins), bump
+# apps/istio-rollout/generation.yaml → Flux Job rolls out istio-system Deployments.
+pilot:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Classic sidecar injection (not ambient-only).
+global:
+  istioNamespace: istio-system
+
+meshConfig:
+  enableEnvoyAccessLogService: true
+  accessLogEncoding: JSON
+  defaultConfig:
+    extraStatTags:
+      - request_method
+      - request_path
+  # ColorTokens ALS — collector must exist (xshield-flux-lab-contsec contsec Ready)
+  # before these providers produce console traffic.
+  extensionProviders:
+    - name: ct-http-als
+      envoyHttpAls:
+        service: collector.ct-system.svc.cluster.local
+        port: 9999
+    - name: ct-tcp-als
+      envoyTcpAls:
+        service: collector.ct-system.svc.cluster.local
+        port: 9999

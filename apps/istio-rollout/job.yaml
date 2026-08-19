@@ -1,0 +1,44 @@
+# Flux-managed one-shot Job: kubectl -n istio-system rollout restart deploy
+#
+# Re-runs when istiod Helm values / HelmRelease pin change (trigger ConfigMap
+# generation is copied into Job and pod-template annotations).
+# Pod-template metadata is immutable and the Flux Kustomization uses force:
+# true, so a generation change replaces the completed Job.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: istio-system-rollout
+  namespace: flux-system
+  labels:
+    app.kubernetes.io/name: istio-system-rollout
+    app.kubernetes.io/part-of: xshield-flux-lab-istio
+  annotations:
+    # Bumped via apps/istio-rollout/generation.yaml (kustomize replacement).
+    xshield.io/generation: "0"
+spec:
+  ttlSecondsAfterFinished: 86400
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: istio-system-rollout
+      annotations:
+        xshield.io/generation: "0"
+    spec:
+      restartPolicy: Never
+      serviceAccountName: istio-system-rollout
+      containers:
+        - name: rollout
+          # bitnami/kubectl was removed from Docker Hub; alpine/kubectl is
+          # multi-arch (amd64 + arm64) and ships /bin/sh — no bash.
+          image: docker.io/alpine/kubectl:1.34.2
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              set -eu
+              echo "Rolling out Deployments in istio-system (Flux Job istio-system-rollout)"
+              kubectl -n istio-system rollout restart deploy
+              kubectl -n istio-system rollout status deploy --timeout=5m
+              echo "Done — istio-system Deployments restarted"

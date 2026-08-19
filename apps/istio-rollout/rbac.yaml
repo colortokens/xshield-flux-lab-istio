@@ -1,0 +1,33 @@
+# Allows the rollout Job to restart Deployments in istio-system only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: istio-system-rollout
+  namespace: istio-system
+  labels:
+    app.kubernetes.io/name: istio-system-rollout
+    app.kubernetes.io/part-of: xshield-flux-lab-istio
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: istio-system-rollout
+  namespace: istio-system
+  labels:
+    app.kubernetes.io/name: istio-system-rollout
+    app.kubernetes.io/part-of: xshield-flux-lab-istio
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: istio-system-rollout
+subjects:
+  - kind: ServiceAccount
+    name: istio-system-rollout
+    namespace: flux-system

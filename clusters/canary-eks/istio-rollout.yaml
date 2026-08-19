@@ -1,0 +1,24 @@
+# After Istio HelmReleases apply mesh ConfigMap / istiod values, restart
+# Deployments in istio-system so control plane picks up meshConfig changes.
+#
+# IMPORTANT: this WILL roll out istio-system (typically istiod). Brief control-plane
+# disruption is expected when values or chart version change.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: istio-rollout
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  path: ./apps/istio-rollout
+  prune: true
+  wait: true
+  timeout: 10m
+  # Recreate immutable Job when trigger annotation changes.
+  force: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  dependsOn:
+    - name: istio

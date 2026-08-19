@@ -1,0 +1,50 @@
+# EXAMPLE — pull contsec from the sibling repo when Flux is already bootstrapped
+# on xshield-flux-lab-istio (second GitRepository — NOT a second flux bootstrap).
+#
+# Apply directly:  kubectl apply -f examples/contsec-gitrepository.example.yaml
+# (or use the `flux create` commands in the contsec IMPLEMENTATION.md §4b)
+#
+# DO NOT copy these two objects into a directory that a Flux Kustomization
+# applies. A Kustomization with prune: true would adopt contsec-root plus this
+# GitRepository and delete them on a later reconcile.
+#
+# IMPORTANT: Do NOT run `flux bootstrap` against xshield-flux-lab-contsec on
+# this cluster. A second bootstrap repoints GitRepository/flux-system and can
+# prune Istio (istio-system gone).
+#
+# 1. Wait for istiod Ready (HelmReleases in istio-system).
+# 2. Apply this file (or `flux create`).
+# 3. Create Secret ct-contsec-auth in ct-system once (not in Git)
+#    — see contsec IMPLEMENTATION.md §4b.
+# 4. secretRef flux-system: PAT must have read access to both Git repos.
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: xshield-flux-lab-contsec
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/colortokens/xshield-flux-lab-contsec
+  ref:
+    branch: main
+  secretRef:
+    name: flux-system
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: contsec-root
+  namespace: flux-system
+spec:
+  interval: 10m
+  retryInterval: 2m
+  # Nested KRs in the contsec repo source GitRepository/xshield-flux-lab-contsec,
+  # not flux-system — flux-system points at this istio repo.
+  path: ./clusters/small-eks-yelb-amd-arm
+  prune: true
+  wait: false
+  timeout: 15m
+  sourceRef:
+    kind: GitRepository
+    name: xshield-flux-lab-contsec

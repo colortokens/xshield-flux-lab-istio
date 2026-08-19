@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - serviceaccount.yaml
+  - rbac.yaml
+  - generation.yaml
+  - job.yaml
+replacements:
+  - source:
+      kind: ConfigMap
+      name: istio-rollout-generation
+      fieldPath: data.generation
+    targets:
+      - select:
+          kind: Job
+          name: istio-system-rollout
+        fieldPaths:
+          - metadata.annotations.[xshield.io/generation]
+          - spec.template.metadata.annotations.[xshield.io/generation]

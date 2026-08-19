@@ -1,0 +1,14 @@
+# Bump `generation` whenever you change:
+#   - apps/istio/istiod/values.yaml (meshConfig / ALS)
+#   - apps/istio/istiod/helmrelease.yaml or base chart version
+# so Flux recreates Job istio-system-rollout and restarts istio-system Deployments.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: istio-rollout-generation
+  namespace: flux-system
+  labels:
+    app.kubernetes.io/name: istio-system-rollout
+    app.kubernetes.io/part-of: xshield-flux-lab-istio
+data:
+  generation: "3"
